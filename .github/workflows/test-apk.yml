@@ -4,10 +4,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: mpv-dual-subtitles
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools
       - run: sdkmanager "ndk;28.2.13676358"
       - name: Temporary signing key
         run: |
@@ -15,7 +17,7 @@ jobs:
           keytool -genkeypair -keystore keystore/test.jks -storepass android -keypass android -alias test -keyalg RSA -validity 30 -dname "CN=test"
           printf 'storeFile=../keystore/test.jks\nstorePassword=android\nkeyAlias=test\nkeyPassword=android\n' > keystore.properties
       - run: ./kotlin build -m androidApp -p android
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk
           path: "**/*.apk"

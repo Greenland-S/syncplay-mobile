@@ -1,0 +1,22 @@
+name: Test APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mpv-dual-subtitles
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "ndk;28.2.13676358"
+      - name: Temporary signing key
+        run: |
+          mkdir -p keystore
+          keytool -genkeypair -keystore keystore/test.jks -storepass android -keypass android -alias test -keyalg RSA -validity 30 -dname "CN=test"
+          printf 'storeFile=../keystore/test.jks\nstorePassword=android\nkeyAlias=test\nkeyPassword=android\n' > keystore.properties
+      - run: ./kotlin build -m androidApp -p android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: "**/*.apk"
+          if-no-files-found: error
